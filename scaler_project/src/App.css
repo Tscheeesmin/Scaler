@@ -63,11 +63,8 @@ button { cursor: pointer; }
 .hint-panel.revealed .hint-copy small { color: #71845b; }
 .hint-button { border: 0; color: #718147; background: transparent; padding: 7px 4px; font-size: 11px; letter-spacing: .04em; white-space: nowrap; }
 .hint-button:hover { color: #405d31; }
-.rhythm-description { color: #777b68; font-size: 13px; }
-.count-box { background: #faf8ee; border: 1.5px dashed #b8b99f; border-radius: 11px 8px 12px 9px; padding: 12px 13px 10px; }
-.count-row { min-height: 48px; display: flex; align-items: center; justify-content: space-around; gap: 3px; }
-.count-beat { min-width: 19px; text-align: center; color: #485b40; font-size: 15px; font-weight: 700; }
-.count-beat.soft { color: #9a9b83; font-size: 11px; font-weight: 400; }
+.rhythm-description { color: #777b68; font-size: 18px; margin: 0 0 32px; }
+.rhythm-image { display: block; width: min(100%, 300px); height: 190px; object-fit: contain; margin: 0 auto; }
 
 @media (max-width: 700px) {
   .app-shell { width: min(100% - 34px, 500px); }

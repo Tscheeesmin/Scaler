@@ -1,4 +1,15 @@
 import { useState } from 'react'
+import ganzeNotenBild from './assets/rhythms/ganzeNote.svg'
+import viertelBild from './assets/rhythms/Viertel.svg'
+import triolenBild from './assets/rhythms/Triolen.svg'
+import taTitiTaTaBild from './assets/rhythms/Tatititata.svg'
+import bogenrichtungBild from './assets/rhythms/AufFroschAbSpitze.svg'
+import punktierteAchtelGetrenntBild from './assets/rhythms/Achtelpunktiert_getrennt.svg'
+import punktierteAchtelGebundenBild from './assets/rhythms/Achtelpunktiert_gebunden.svg'
+import achtelBild from './assets/rhythms/Achtel.svg'
+import achtGebundenBild from './assets/rhythms/8gebunden.svg'
+import vierGebundenBild from './assets/rhythms/4gebunden.svg'
+import zweiGebundenZweiGestossenBild from './assets/rhythms/2gebunden2gestossen.svg'
 import './App.css'
 
 type ScaleType = 'major' | 'minor'
@@ -13,7 +24,7 @@ type Scale = {
 
 type Rhythm = {
   name: string
-  count: string[]
+  image: string
   description: string
 }
 
@@ -45,18 +56,21 @@ const scales: Scale[] = [
   { root: 'E♭', type: 'minor', notes: ['E♭', 'F', 'G♭', 'A♭', 'B♭', 'C♭', 'D♭'], accidentals: ['B♭', 'E♭', 'A♭', 'D♭', 'G♭', 'C♭'] },
 ]
 
+
+
+
 const rhythms: Rhythm[] = [
-  { name: 'Ganze Noten', count: ['1', '—', '—', '—'], description: 'Jeden Ton vier Schläge lang halten' },
-  { name: 'Viertelnoten', count: ['1', '2', '3', '4'], description: 'Ein Ton pro Schlag' },
-  { name: 'Achtel', count: ['1', '&', '2', '&', '3', '&', '4', '&'], description: 'Gleichmäßig und fließend spielen' },
-  { name: 'Triolen', count: ['1', 'tri', 'o', 'le', '2', 'tri', 'o', 'le'], description: 'Drei Töne gleichmäßig auf zwei Schläge verteilen' },
-  { name: 'Punktierte Achtel, getrennt', count: ['1', '—', '&', '2', '—', '&'], description: 'Ein langer, dann ein kurzer Ton' },
-  { name: 'Punktierte Achtel, gebunden', count: ['1', '—', '&', '2', '—', '&'], description: 'Den ersten Ton binden, den zweiten Ton absetzen' },
-  { name: 'Zwei gebunden und zwei gestoßen', count: ['1', '—', '&', '2', '—', '&'], description: 'Zwei Töne binden, zwei Töne absetzen' },
-  { name: '4 auf einem Bogen', count: ['1', '—', '&', '2', '—', '&'], description: 'Vier Töne auf einem Bogen spielen' },
-  { name: '8 auf einem Bogen', count: ['1', '—', '&', '2', '—', '&'], description: 'Acht Töne auf einem Bogen spielen' },
-  { name: 'Ta Titi Ta Ta', count: ['1', '&', '2', '&', '3', '&', '4', '&'], description: 'Den zweiten Ton jeder Zählzeit betonen' },
-  { name: 'Aufstrich am Frosch, Abstrich an der Spitze', count: ['1', '&', '2', '&', '3', '&', '4', '&'], description: 'Den Bogen in entgegengesetzter Richtung bewegen' },
+  { name: 'Ganze Noten', image: ganzeNotenBild, description: 'Jeden Ton vier Schläge lang halten' },
+  { name: 'Viertelnoten', image: viertelBild, description: 'Ein Ton pro Schlag' },
+  { name: 'Achtelnoten', image: achtelBild, description: 'Gleichmäßig und fließend spielen' },
+  { name: 'Triolen', image: triolenBild, description: 'Drei Töne gleichmäßig auf zwei Schläge verteilen' },
+  { name: 'Punktierte Achtel, getrennt', image: punktierteAchtelGetrenntBild, description: 'Ein langer, dann ein kurzer Ton' },
+  { name: 'Punktierte Achtel, gebunden', image: punktierteAchtelGebundenBild, description: 'Den ersten Ton binden, den zweiten Ton absetzen' },
+  { name: 'Zwei gebunden und zwei gestoßen', image: zweiGebundenZweiGestossenBild, description: 'Zwei Töne binden, zwei Töne absetzen' },
+  { name: '4 auf einem Bogen', image: vierGebundenBild, description: 'Vier Töne auf einem Bogen spielen' },
+  { name: '8 auf einem Bogen', image: achtGebundenBild, description: 'Acht Töne auf einem Bogen spielen' },
+  { name: '\"Ta Titi Ta Ta\"', image: taTitiTaTaBild, description: 'Den zweiten Ton jeder Zählzeit betonen' },
+  { name: 'Aufstrich am Frosch, Abstrich an der Spitze', image: bogenrichtungBild, description: 'Den Bogen in entgegengesetzter Richtung bewegen' },
 ]
 
 function germanNoteName(note: string): string {
@@ -138,7 +152,7 @@ function App() {
 
           <div className={hintVisible ? 'hint-panel revealed' : 'hint-panel'}>
             <div className="hint-copy">
-              <span className="hint-icon">{hintVisible ? '♯' : '✳'}</span>
+              <span className="hint-icon">{hintVisible ? '♯' : '?'}</span>
               <div>
                 <b>{hintVisible ? 'Tonartvorzeichen' : 'Brauchst du einen kleinen Hinweis?'}</b>
                 <small>
@@ -146,7 +160,7 @@ function App() {
                     ? scale.accidentals.length > 0
                       ? scale.accidentals.map(germanNoteName).join('  ·  ')
                       : 'Keine Vorzeichen – nur Stammtöne'
-                    : 'Sieh dir die Töne dieser Tonart an'}
+                    : 'Sieh dir die Töne und Vorzeichen dieser Tonart an'}
                 </small>
               </div>
             </div>
@@ -180,27 +194,12 @@ function App() {
         </article>
 
         <aside className="rhythm-card" onClick={nextRhythm}>
-          <p className="rhythm-description">{rhythm.description}</p>
-
-          <div className="count-box" aria-label={`Zählzeiten: ${rhythm.count.join(' ')}`}>
-            <div className="count-row">
-              {rhythm.count.map((beat, index) => (
-                <span className={beat === '—' || beat === 'a' || beat === 'tri' || beat === 'o' || beat === 'le' ? 'count-beat soft' : 'count-beat'} key={`${beat}-${index}`}>{beat}</span>
-              ))}
-            </div>
-          </div>
+          <p className="rhythm-description">{rhythm.name}</p>
+          <img className="rhythm-image" src={rhythm.image} alt={rhythm.name} />
         </aside>
       </section>
 
     </main>
-  )
-}
-
-function RefreshIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M16.4 8A6.5 6.5 0 0 0 5.2 4.8L3.5 6.5M3.5 6.5V3.3M3.5 6.5h3.2M3.6 12a6.5 6.5 0 0 0 11.2 3.2l1.7-1.7m0 0v3.2m0-3.2h-3.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   )
 }
 
