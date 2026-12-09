@@ -422,7 +422,6 @@ function App() {
   return (
     <main className="app-shell">
       <section className="filter-row" aria-label="Tonart wählen">
-        <span className="filter-label">WAS DARF ES SEIN?</span>
         <div className="segmented-control">
           {(['all', 'major', 'minor'] as const).map((option) => (
             <button
