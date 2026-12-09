@@ -135,10 +135,20 @@ function germanNoteName(note: string): string {
   return note
 }
 
-function chooseDifferent<T>(items: T[], current: T): T {
+function chooseDifferent<T>(items: T[], current: T | null): T {
   if (items.length < 2) return items[0]
   const choices = items.filter((item) => item !== current)
   return choices[Math.floor(Math.random() * choices.length)]
+}
+
+function chooseScale(items: Scale[], current: Scale | null): Scale {
+  const majors = items.filter((item) => item.type === 'major')
+  const minors = items.filter((item) => item.type === 'minor')
+
+  if (majors.length > 0 && minors.length > 0) {
+    return chooseDifferent(Math.random() < 0.5 ? majors : minors, current)
+  }
+  return chooseDifferent(items, current)
 }
 
 function pitchClass(note: string): number {
@@ -184,7 +194,7 @@ function tunerNameAndOctave(frequency: number, concertA: number) {
 function App() {
   const [filter, setFilter] = useState<ScaleFilter>('all')
   const [minorFilter, setMinorFilter] = useState<MinorFilter>('all-minor')
-  const [scale, setScale] = useState(() => scales[Math.floor(Math.random() * scales.length)])
+  const [scale, setScale] = useState(() => chooseScale(scales, null))
   const [rhythm, setRhythm] = useState(() => rhythms[Math.floor(Math.random() * rhythms.length)])
   const [hintVisible, setHintVisible] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -286,7 +296,7 @@ function App() {
   }
 
   function nextScale() {
-    setScale(chooseDifferent(availableScales, scale))
+    setScale(chooseScale(availableScales, scale))
     setHintVisible(false)
   }
 
