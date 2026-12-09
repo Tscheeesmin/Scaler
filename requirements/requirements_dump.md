@@ -27,7 +27,7 @@ musician, developer
 - Scale hint reveal
 - Switching to next Scale/Rhythm with one click/touch
 
-# Phase 2
+# Phase 2: harmonic and melodic minor + drone tone
 ## User Stories: Musicians
 - As a musician I want to be able to play a drone tone for the base note of a scale so I can intonate to it
 - As a musician I want to be able to set the tuning frequency (e.g. A=443Hz)
@@ -39,3 +39,13 @@ musician, developer
 - As a musician I want to be able to practise harmonic minor and melodic minor scales
 - As a musician I want to be able to see the notes in those harmonic and melodic minor scales in the hint
 - As a musician I want the altered notes in the harmonic and melodic minor scales in the hint to be highlighted by color
+
+# Phase 3: Tuner
+## User Stories: Musicians
+- As a musician I want to have a small tuner on the screen that shows me the current note played and by how many cents it is off the correct pitch
+- As a musician I want the tuner to use the same tuning frequency as set for the drone tone
+- As a musician I want the tuner to have the correct pitch in the middle and if I am too flat it should indicate it by a line to the left of that pitch
+- As a musician I want the tuner to have the correct pitch in the middle and if I am too sharp it should indicate that by a line to the right of that pitch
+- As a musician I want the tuner to show me via a little text how far off I am from the correct pitch (e.g. -10 if flat or +25 if sharp)
+- As a musician I want to be able to hide the tuner
+- As a musician I want to be asked it the app is allowed to use my microphone

@@ -10,6 +10,7 @@ import achtelBild from './assets/rhythms/Achtel.svg'
 import achtGebundenBild from './assets/rhythms/8gebunden.svg'
 import vierGebundenBild from './assets/rhythms/4gebunden.svg'
 import zweiGebundenZweiGestossenBild from './assets/rhythms/2gebunden2gestossen.svg'
+import { PitchDetector } from 'pitchy'
 import './App.css'
 
 type ScaleType = 'major' | 'minor'
@@ -94,17 +95,13 @@ for (const kind of ['harmonic', 'melodic'] as const) {
       }
       return note
     })
-    const alteredNotes = alteredIndexes.map((index) => germanNoteName(notes[index]))
-
     scales.push({
       root: naturalScale.root,
       type: 'minor',
       kind,
       notes,
       alteredIndexes,
-      accidentals: Array.from(new Set([...naturalScale.accidentals.map(germanNoteName), ...alteredNotes])).filter(
-        (note, index, list) => list.indexOf(note) === index,
-      ),
+      accidentals: naturalScale.accidentals,
     })
   }
 }
@@ -127,6 +124,7 @@ const rhythms: Rhythm[] = [
 ]
 
 function germanNoteName(note: string): string {
+  if (note === 'B♯') return 'H♯'
   if (note === 'B') return 'H'
   if (note === 'B♭') return 'B'
   return note
@@ -168,6 +166,16 @@ function droneFrequency(root: string, octave: number, concertA: number): number 
   return concertA * Math.pow(2, (midi - 69) / 12)
 }
 
+function tunerNameAndOctave(frequency: number, concertA: number) {
+  const midi = 69 + 12 * Math.log2(frequency / concertA)
+  const nearestMidi = Math.round(midi)
+  const cents = Math.round((midi - nearestMidi) * 100)
+  const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'H']
+  const pitchClassIndex = ((nearestMidi % 12) + 12) % 12
+  const octave = Math.floor(nearestMidi / 12) - 1
+  return { name: names[pitchClassIndex], octave, cents }
+}
+
 function App() {
   const [filter, setFilter] = useState<ScaleFilter>('all')
   const [minorFilter, setMinorFilter] = useState<MinorFilter>('all-minor')
@@ -180,6 +188,7 @@ function App() {
     const value = saved ? Number(saved) : 440
     return Number.isFinite(value) && value >= 415 && value <= 466 ? value : 440
   })
+  const [concertAInput, setConcertAInput] = useState(String(concertA))
   const [droneVolume, setDroneVolume] = useState(() => {
     const saved = window.localStorage.getItem('scaler-drone-volume')
     const value = saved ? Number(saved) : 25
@@ -187,9 +196,19 @@ function App() {
   })
   const [droneOctave, setDroneOctave] = useState(4)
   const [dronePlaying, setDronePlaying] = useState(false)
+  const [tunerVisible, setTunerVisible] = useState(true)
+  const [tunerActive, setTunerActive] = useState(false)
+  const [tunerStatus, setTunerStatus] = useState('Bereit')
+  const [tunerName, setTunerName] = useState('—')
+  const [tunerOctave, setTunerOctave] = useState('')
+  const [tunerCents, setTunerCents] = useState(0)
   const audioContextRef = useRef<AudioContext | null>(null)
   const oscillatorRef = useRef<OscillatorNode | null>(null)
   const gainRef = useRef<GainNode | null>(null)
+  const tunerContextRef = useRef<AudioContext | null>(null)
+  const tunerStreamRef = useRef<MediaStream | null>(null)
+  const tunerFrameRef = useRef<number | null>(null)
+  const concertARef = useRef(concertA)
 
   const availableScales = scales.filter((item) =>
     (filter === 'all' || item.type === filter) &&
@@ -200,6 +219,7 @@ function App() {
   )
 
   useEffect(() => {
+    concertARef.current = concertA
     window.localStorage.setItem('scaler-concert-a', String(concertA))
   }, [concertA])
 
@@ -226,6 +246,9 @@ function App() {
   useEffect(() => () => {
     oscillatorRef.current?.stop()
     void audioContextRef.current?.close()
+    if (tunerFrameRef.current !== null) cancelAnimationFrame(tunerFrameRef.current)
+    tunerStreamRef.current?.getTracks().forEach((track) => track.stop())
+    void tunerContextRef.current?.close()
   }, [])
 
   function changeFilter(nextFilter: ScaleFilter) {
@@ -291,6 +314,104 @@ function App() {
     oscillatorRef.current = oscillator
     gainRef.current = gain
     setDronePlaying(true)
+  }
+
+  function stopTuner() {
+    if (tunerFrameRef.current !== null) {
+      cancelAnimationFrame(tunerFrameRef.current)
+      tunerFrameRef.current = null
+    }
+    tunerStreamRef.current?.getTracks().forEach((track) => track.stop())
+    tunerStreamRef.current = null
+    if (tunerContextRef.current) {
+      void tunerContextRef.current.close()
+      tunerContextRef.current = null
+    }
+    setTunerActive(false)
+    setTunerStatus('Bereit')
+    setTunerName('—')
+    setTunerOctave('')
+    setTunerCents(0)
+  }
+
+  async function startTuner() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setTunerStatus('Mikrofon wird nicht unterstützt')
+      return
+    }
+
+    try {
+      setTunerStatus('Mikrofon wird aktiviert...')
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      })
+      const context = new AudioContext()
+      await context.resume()
+      const analyser = context.createAnalyser()
+      analyser.fftSize = 2048
+      analyser.smoothingTimeConstant = 0.1
+      const source = context.createMediaStreamSource(stream)
+      source.connect(analyser)
+
+      tunerStreamRef.current = stream
+      tunerContextRef.current = context
+      setTunerActive(true)
+      setTunerStatus('Höre zu')
+
+      const samples = new Float32Array(analyser.fftSize)
+      const detector = PitchDetector.forFloat32Array(analyser.fftSize)
+      detector.clarityThreshold = 0.9
+      detector.minVolumeDecibels = -35
+      const updateTuner = () => {
+        analyser.getFloatTimeDomainData(samples)
+        const [frequency, clarity] = detector.findPitch(samples, context.sampleRate)
+        if (frequency >= 65 && frequency <= 2000 && clarity >= 0.9) {
+          const reading = tunerNameAndOctave(frequency, concertARef.current)
+          setTunerName(reading.name)
+          setTunerOctave(String(reading.octave))
+          setTunerCents(reading.cents)
+          setTunerStatus(`${frequency.toFixed(1)} Hz`)
+        } else {
+          setTunerStatus('Höre zu')
+        }
+        tunerFrameRef.current = requestAnimationFrame(updateTuner)
+      }
+      tunerFrameRef.current = requestAnimationFrame(updateTuner)
+    } catch (error) {
+      const denied = error instanceof DOMException && error.name === 'NotAllowedError'
+      setTunerStatus(denied ? 'Mikrofonzugriff abgelehnt' : 'Mikrofon konnte nicht gestartet werden')
+      setTunerActive(false)
+    }
+  }
+
+  function toggleTunerVisibility() {
+    if (tunerVisible) stopTuner()
+    setTunerVisible((visible) => !visible)
+  }
+
+  function updateConcertAInput(value: string) {
+    if (!/^\d*([.]\d*)?$/.test(value)) return
+    setConcertAInput(value)
+    if (value === '' || value.endsWith('.')) return
+    const numberValue = Number(value)
+    if (Number.isFinite(numberValue) && numberValue >= 415 && numberValue <= 466) {
+      setConcertA(numberValue)
+    }
+  }
+
+  function commitConcertAInput() {
+    const numberValue = Number(concertAInput)
+    if (!Number.isFinite(numberValue)) {
+      setConcertAInput(String(concertA))
+      return
+    }
+    const clampedValue = Math.max(415, Math.min(466, numberValue))
+    setConcertA(clampedValue)
+    setConcertAInput(String(clampedValue))
   }
 
   return (
@@ -388,19 +509,80 @@ function App() {
           <label htmlFor="concert-a">Kammerton A</label>
           <input
             id="concert-a"
-            type="number"
-            min="415"
-            max="466"
-            step="1"
-            value={concertA}
-            onChange={(event) => {
-              const value = Number(event.target.value)
-              if (Number.isFinite(value) && value >= 415 && value <= 466) setConcertA(value)
+            type="text"
+            inputMode="decimal"
+            pattern="[0-9]*[.]?[0-9]*"
+            value={concertAInput}
+            onChange={(event) => updateConcertAInput(event.target.value)}
+            onBlur={commitConcertAInput}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                commitConcertAInput()
+              } else if (event.key === 'Escape') {
+                setConcertAInput(String(concertA))
+              }
             }}
             aria-label="Kammerton-Frequenz"
           />
           <span>Hz</span>
         </section>
+      )}
+
+      {tunerVisible ? (
+        <section className="tuner-panel" aria-label="Tuner">
+          <div className="tuner-heading">
+            <div>
+              <span className="tuner-label">STIMMGERÄT</span>
+              <small>{tunerStatus}</small>
+            </div>
+            <button
+              className={tunerActive ? 'mic-toggle active' : 'mic-toggle'}
+              type="button"
+              onClick={tunerActive ? stopTuner : startTuner}
+              aria-pressed={tunerActive}
+            >
+              {tunerActive ? '◼ Mikrofon stoppen' : '🎙 Mikrofon starten'}
+            </button>
+          </div>
+
+          <div className="tuner-display">
+            <div className="tuner-note" aria-live="polite">
+              <b>{tunerName}</b>
+              {tunerOctave && <small>{tunerOctave}</small>}
+            </div>
+            <div className="tuner-meter" aria-label={`${tunerCents >= 0 ? '+' : ''}${tunerCents} Cent`}>
+              <span className="tuner-tick left" />
+              <span className="tuner-center" />
+              <span className="tuner-tick right" />
+              <span
+                className="tuner-needle"
+                style={{ transform: `translateX(${Math.max(-48, Math.min(48, tunerCents * 0.96))}px)` }}
+              />
+            </div>
+            <div className="tuner-cents">
+              {tunerCents > 0 ? '+' : ''}{tunerCents} <small>Cent</small>
+            </div>
+          </div>
+
+          <button
+            className="tuner-toggle"
+            type="button"
+            onClick={toggleTunerVisibility}
+            aria-label="Ausblenden"
+          >
+            Ausblenden
+          </button>
+        </section>
+      ) : (
+        <button
+          className="tuner-show-button"
+          type="button"
+          onClick={() => setTunerVisible(true)}
+          aria-label="Stimmgerät anzeigen"
+        >
+          Stimmgerät anzeigen
+        </button>
       )}
 
       <section className="practice-grid">
