@@ -10,6 +10,8 @@ import achtelBild from './assets/rhythms/Achtel.svg'
 import achtGebundenBild from './assets/rhythms/8gebunden.svg'
 import vierGebundenBild from './assets/rhythms/4gebunden.svg'
 import zweiGebundenZweiGestossenBild from './assets/rhythms/2gebunden2gestossen.svg'
+import noteIcon from './assets/Note.svg'
+import arrowIcon from './assets/arrow.svg'
 import { PitchDetector } from 'pitchy'
 import './App.css'
 
@@ -117,8 +119,8 @@ const rhythms: Rhythm[] = [
   { name: 'Punktierte Achtel, getrennt', image: punktierteAchtelGetrenntBild, description: 'Ein langer, dann ein kurzer Ton' },
   { name: 'Punktierte Achtel, gebunden', image: punktierteAchtelGebundenBild, description: 'Den ersten Ton binden, den zweiten Ton absetzen' },
   { name: 'Zwei gebunden und zwei gestoßen', image: zweiGebundenZweiGestossenBild, description: 'Zwei Töne binden, zwei Töne absetzen' },
-  { name: '4 auf einem Bogen', image: vierGebundenBild, description: 'Vier Töne auf einem Bogen spielen' },
-  { name: '8 auf einem Bogen', image: achtGebundenBild, description: 'Acht Töne auf einem Bogen spielen' },
+  { name: '4 auf einem Bogen', image: vierGebundenBild, description: 'Vier Töne auf einen Bogen spielen' },
+  { name: '8 auf einem Bogen', image: achtGebundenBild, description: 'Acht Töne auf einen Bogen spielen' },
   { name: '"Ta Titi Ta Ta"', image: taTitiTaTaBild, description: 'Den zweiten Ton jeder Zählzeit betonen' },
   { name: 'Aufstrich am Frosch, Abstrich an der Spitze', image: bogenrichtungBild, description: 'Den Bogen in entgegengesetzter Richtung bewegen' },
 ]
@@ -185,8 +187,8 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [concertA, setConcertA] = useState(() => {
     const saved = window.localStorage.getItem('scaler-concert-a')
-    const value = saved ? Number(saved) : 440
-    return Number.isFinite(value) && value >= 415 && value <= 466 ? value : 440
+    const value = saved ? Number(saved) : 443
+    return Number.isFinite(value) && value >= 415 && value <= 466 ? value : 443
   })
   const [concertAInput, setConcertAInput] = useState(String(concertA))
   const [droneVolume, setDroneVolume] = useState(() => {
@@ -460,25 +462,24 @@ function App() {
           onClick={toggleDrone}
           aria-pressed={dronePlaying}
         >
-          {dronePlaying ? 'Ⅱ Pause' : '▶ Drone'}
+          {dronePlaying ? 'Ⅱ Pause' : '▶ Liegeton'}
         </button>
         <div className="octave-control" aria-label="Dronenoktave">
-          <button
-            type="button"
-            onClick={() => setDroneOctave((octave) => Math.max(1, octave - 1))}
-            disabled={droneOctave <= 1}
-            aria-label="Oktave tiefer"
-          >
-            −
-          </button>
-          <span>Oktave <b>{droneOctave}</b></span>
           <button
             type="button"
             onClick={() => setDroneOctave((octave) => Math.min(6, octave + 1))}
             disabled={droneOctave >= 6}
             aria-label="Oktave höher"
           >
-            +
+            <img className="octave-arrow-icon" src={arrowIcon} alt="" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setDroneOctave((octave) => Math.max(1, octave - 1))}
+            disabled={droneOctave <= 1}
+            aria-label="Oktave tiefer"
+          >
+            <img className="octave-arrow-icon octave-arrow-down" src={arrowIcon} alt="" aria-hidden="true" />
           </button>
         </div>
         <label className="volume-control">
@@ -500,7 +501,8 @@ function App() {
           aria-expanded={settingsOpen}
           aria-controls="tuning-settings"
         >
-          ⚙ Kammerton
+          <img className="settings-note-icon" src={noteIcon} alt="" aria-hidden="true" />
+          Kammerton
         </button>
       </section>
 
