@@ -14,6 +14,7 @@ import noteIcon from './assets/Note.svg'
 import arrowIcon from './assets/arrow.svg'
 import micIcon from './assets/Mic.svg'
 import speakerIcon from './assets/Speaker.svg'
+import logoImage from './assets/Logo.svg'
 import { PitchDetector } from 'pitchy'
 import './App.css'
 
@@ -435,6 +436,7 @@ function App() {
             </button>
           ))}
         </div>
+        <img className="app-logo" src={logoImage} alt="Scaler" />
         {filter === 'minor' && (
           <div className="segmented-control minor-kinds" aria-label="Mollart wählen">
             {([
