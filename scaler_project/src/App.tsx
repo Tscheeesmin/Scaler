@@ -536,62 +536,6 @@ function App() {
         </section>
       )}
 
-      {tunerVisible ? (
-        <section className="tuner-panel" aria-label="Tuner">
-          <div className="tuner-heading">
-            <div>
-              <span className="tuner-label">STIMMGERÄT</span>
-              <small>{tunerStatus}</small>
-            </div>
-            <button
-              className={tunerActive ? 'mic-toggle active' : 'mic-toggle'}
-              type="button"
-              onClick={tunerActive ? stopTuner : startTuner}
-              aria-pressed={tunerActive}
-            >
-              <img className="control-icon" src={micIcon} alt="" aria-hidden="true" />
-              {tunerActive ? 'Mikrofon stoppen' : 'Mikrofon starten'}
-            </button>
-          </div>
-
-          <div className="tuner-display">
-            <div className="tuner-note" aria-live="polite">
-              <b>{tunerName}</b>
-              {tunerOctave && <small>{tunerOctave}</small>}
-            </div>
-            <div className="tuner-meter" aria-label={`${tunerCents >= 0 ? '+' : ''}${tunerCents} Cent`}>
-              <span className="tuner-tick left" />
-              <span className="tuner-center" />
-              <span className="tuner-tick right" />
-              <span
-                className="tuner-needle"
-                style={{ transform: `translateX(${Math.max(-48, Math.min(48, tunerCents * 0.96))}px)` }}
-              />
-            </div>
-            <div className="tuner-cents">
-              {tunerCents > 0 ? '+' : ''}{tunerCents} <small>Cent</small>
-            </div>
-          </div>
-
-          <button
-            className="tuner-toggle"
-            type="button"
-            onClick={toggleTunerVisibility}
-            aria-label="Ausblenden"
-          >
-            Ausblenden
-          </button>
-        </section>
-      ) : (
-        <button
-          className="tuner-show-button"
-          type="button"
-          onClick={() => setTunerVisible(true)}
-          aria-label="Stimmgerät anzeigen"
-        >
-          Stimmgerät anzeigen
-        </button>
-      )}
 
       <section className="practice-grid">
         <article className="scale-card" onClick={nextScale}>
@@ -679,6 +623,63 @@ function App() {
           <img className="rhythm-image" src={rhythm.image} alt={rhythm.name} />
         </aside>
       </section>
+
+            {tunerVisible ? (
+        <section className="tuner-panel" aria-label="Tuner">
+          <div className="tuner-heading">
+            <div>
+              <span className="tuner-label">STIMMGERÄT</span>
+              <small>{tunerStatus}</small>
+            </div>
+            <button
+              className={tunerActive ? 'mic-toggle active' : 'mic-toggle'}
+              type="button"
+              onClick={tunerActive ? stopTuner : startTuner}
+              aria-pressed={tunerActive}
+            >
+              <img className="control-icon" src={micIcon} alt="" aria-hidden="true" />
+              {tunerActive ? 'Mikrofon stoppen' : 'Mikrofon starten'}
+            </button>
+          </div>
+
+          <div className="tuner-display">
+            <div className="tuner-note" aria-live="polite">
+              <b>{tunerName}</b>
+              {tunerOctave && <small>{tunerOctave}</small>}
+            </div>
+            <div className="tuner-meter" aria-label={`${tunerCents >= 0 ? '+' : ''}${tunerCents} Cent`}>
+              <span className="tuner-tick left" />
+              <span className="tuner-center" />
+              <span className="tuner-tick right" />
+              <span
+                className="tuner-needle"
+                style={{ transform: `translateX(${Math.max(-48, Math.min(48, tunerCents * 0.96))}px)` }}
+              />
+            </div>
+            <div className="tuner-cents">
+              {tunerCents > 0 ? '+' : ''}{tunerCents} <small>Cent</small>
+            </div>
+          </div>
+
+          <button
+            className="tuner-toggle"
+            type="button"
+            onClick={toggleTunerVisibility}
+            aria-label="Ausblenden"
+          >
+            Ausblenden
+          </button>
+        </section>
+      ) : (
+        <button
+          className="tuner-show-button"
+          type="button"
+          onClick={() => setTunerVisible(true)}
+          aria-label="Stimmgerät anzeigen"
+        >
+          Stimmgerät anzeigen
+        </button>
+      )}
 
     </main>
   )
