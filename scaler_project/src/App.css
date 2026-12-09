@@ -63,6 +63,8 @@ button { cursor: pointer; }
 .octave-arrow-down { transform: rotate(180deg); }
 .octave-control button:disabled { opacity: .45; cursor: default; }
 .volume-control { display: flex; align-items: center; gap: 7px; flex: 1; color: #777c69; font-size: 11px; }
+.volume-control > span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.control-icon { display: inline-block; width: 14px; height: 14px; object-fit: contain; }
 .volume-control input { width: min(150px, 100%); accent-color: #718147; }
 .volume-control output { min-width: 34px; }
 .settings-button { display: flex; align-items: center; gap: 5px; margin-left: auto; }
@@ -107,6 +109,7 @@ button { cursor: pointer; }
   padding: 6px 8px;
   font-size: 10px;
 }
+.mic-toggle { display: inline-flex; align-items: center; gap: 5px; }
 .tuner-toggle { align-self: flex-start; border: 0; background: transparent; padding: 2px 0; color: #718147; }
 .tuner-display { display: grid; grid-template-columns: 58px minmax(120px, 220px) 58px; align-items: center; gap: 8px; justify-content: center; }
 .tuner-note { display: flex; align-items: flex-start; justify-content: flex-end; min-height: 44px; color: #425c42; }

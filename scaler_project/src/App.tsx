@@ -12,6 +12,8 @@ import vierGebundenBild from './assets/rhythms/4gebunden.svg'
 import zweiGebundenZweiGestossenBild from './assets/rhythms/2gebunden2gestossen.svg'
 import noteIcon from './assets/Note.svg'
 import arrowIcon from './assets/arrow.svg'
+import micIcon from './assets/Mic.svg'
+import speakerIcon from './assets/Speaker.svg'
 import { PitchDetector } from 'pitchy'
 import './App.css'
 
@@ -483,7 +485,10 @@ function App() {
           </button>
         </div>
         <label className="volume-control">
-          <span>🔊 Lautstärke</span>
+          <span>
+            <img className="control-icon" src={speakerIcon} alt="" aria-hidden="true" />
+            Lautstärke
+          </span>
           <input
             type="range"
             min="0"
@@ -544,7 +549,8 @@ function App() {
               onClick={tunerActive ? stopTuner : startTuner}
               aria-pressed={tunerActive}
             >
-              {tunerActive ? '◼ Mikrofon stoppen' : '🎙 Mikrofon starten'}
+              <img className="control-icon" src={micIcon} alt="" aria-hidden="true" />
+              {tunerActive ? 'Mikrofon stoppen' : 'Mikrofon starten'}
             </button>
           </div>
 
