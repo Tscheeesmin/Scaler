@@ -595,6 +595,7 @@ function App() {
 
       <section className="practice-grid">
         <article className="scale-card" onClick={nextScale}>
+          <small className="card-click-hint">Klicken zum Neugenerieren</small>
           <div
             className="scale-heading"
             role="button"
@@ -673,6 +674,7 @@ function App() {
         </article>
 
         <aside className="rhythm-card" onClick={nextRhythm}>
+          <small className="card-click-hint">Klicken zum Neugenerieren</small>
           <p className="rhythm-description">{rhythm.name}</p>
           <img className="rhythm-image" src={rhythm.image} alt={rhythm.name} />
         </aside>

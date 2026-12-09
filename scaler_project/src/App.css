@@ -130,8 +130,9 @@ button { cursor: pointer; }
 
 .practice-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 15px; align-items: stretch; }
 .scale-card, .rhythm-card { border-radius: 15px 12px 17px 11px; padding: 22px; min-height: 300px; border: 1.5px solid #bbb49f; box-shadow: 2px 3px 0 #dfd8c8; }
-.scale-card { background: #fffdf6; cursor: pointer; }
-.rhythm-card { color: #33352b; background: #f2f0df; border-color: #abb39a; }
+.scale-card { position: relative; background: #fffdf6; cursor: pointer; }
+.rhythm-card { position: relative; color: #33352b; background: #f2f0df; border-color: #abb39a; }
+.card-click-hint { position: absolute; top: 9px; right: 14px; color: #96917e; font-size: 10px; line-height: 1.2; }
 
 .scale-heading { display: flex; align-items: center; gap: 14px; margin: 25px 0 19px; }
 .root-note { color: #425c42; font-size: 65px; line-height: .95; letter-spacing: -3px; min-width: 74px; }
