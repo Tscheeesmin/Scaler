@@ -35,6 +35,49 @@ button { cursor: pointer; }
 .segment { border: 0; border-radius: 7px 9px 6px 8px; background: transparent; padding: 5px 12px; color: #827e6f; font-size: 13px; transition: background .15s ease; }
 .segment:hover { color: #344a39; }
 .segment.active { background: #e7ebd8; color: #455e3e; font-weight: 700; }
+.minor-kinds { margin-left: auto; }
+
+.drone-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0 0 15px;
+  padding: 7px 9px;
+  border: 1px dashed #bbb4a1;
+  border-radius: 10px 8px 12px 9px;
+  background: #faf7ee;
+}
+.drone-toggle, .settings-button, .octave-control button {
+  border: 1px solid #c6c8b3;
+  border-radius: 8px;
+  background: #fffdf6;
+  color: #56634f;
+  padding: 7px 9px;
+  white-space: nowrap;
+}
+.drone-toggle.active { background: #dfe7c9; color: #405d31; }
+.octave-control { display: flex; align-items: center; gap: 7px; color: #777c69; font-size: 12px; }
+.octave-control button { width: 30px; height: 30px; padding: 0; }
+.octave-control button:disabled { opacity: .45; cursor: default; }
+.volume-control { display: flex; align-items: center; gap: 7px; flex: 1; color: #777c69; font-size: 11px; }
+.volume-control input { width: min(150px, 100%); accent-color: #718147; }
+.volume-control output { min-width: 34px; }
+.settings-button { margin-left: auto; }
+.settings-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: -7px 0 15px auto;
+  padding: 7px 9px;
+  border: 1px solid #c6c8b3;
+  border-radius: 8px;
+  background: #fffdf6;
+  color: #56634f;
+  font-size: 12px;
+}
+.settings-panel input { width: 70px; border: 1px solid #bbb4a1; border-radius: 6px; padding: 5px; background: #faf7ee; color: #405d31; }
 
 .practice-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 15px; align-items: stretch; }
 .scale-card, .rhythm-card { border-radius: 15px 12px 17px 11px; padding: 22px; min-height: 370px; border: 1.5px solid #bbb49f; box-shadow: 2px 3px 0 #dfd8c8; }
@@ -49,6 +92,7 @@ button { cursor: pointer; }
 .note-pill { width: 35px; height: 35px; border-radius: 48% 44% 51% 45%; border: 1.5px solid #c6c8b3; color: #56664b; background: #fffef9; display: grid; place-items: center; font-size: 14px; font-weight: 700; transform: rotate(-2deg); }
 .note-step:nth-child(even) .note-pill { transform: rotate(2deg); }
 .note-pill.tonic { border-color: #8b9b69; background: #edf0df; color: #435b3d; }
+.note-pill.altered { border-color: #d39a67; background: #fff0dc; color: #9a542b; box-shadow: 0 0 0 2px #f8dcb9; }
 .note-step small { color: #999582; font-size: 9px; }
 
 .hint-panel { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; margin: 14px 0 12px; padding: 8px 11px; background: #f7f4e9; border: 1px dashed #d2cbb8; border-radius: 10px 8px 12px 9px; }
@@ -69,6 +113,11 @@ button { cursor: pointer; }
 @media (max-width: 700px) {
   .app-shell { width: min(100% - 34px, 500px); }
   .intro { padding: 33px 0 22px; }
+  .filter-row { flex-wrap: wrap; }
+  .minor-kinds { width: 100%; margin-left: 0; }
+  .minor-kinds .segment { flex: 1; }
+  .drone-controls { flex-wrap: wrap; }
+  .volume-control { order: 4; flex-basis: 100%; }
   .practice-grid { grid-template-columns: 1fr; gap: 13px; }
   .scale-card, .rhythm-card { min-height: auto; padding: 19px; }
   .note-pill { width: clamp(30px, 9vw, 36px); height: clamp(32px, 9vw, 36px); }

@@ -2,6 +2,7 @@
 musician, developer
 
 
+# Phase 1
 ## User Stories: Musicians
 - As a musician I want the App to give me a random Scale to practice, so I don't always have to choose myself
 - As a musician I want the App to give me a hint to which accidentals belong to the given scale
@@ -25,3 +26,16 @@ musician, developer
 - Major/Minor Scale selection
 - Scale hint reveal
 - Switching to next Scale/Rhythm with one click/touch
+
+# Phase 2
+## User Stories: Musicians
+- As a musician I want to be able to play a drone tone for the base note of a scale so I can intonate to it
+- As a musician I want to be able to set the tuning frequency (e.g. A=443Hz)
+- As a musician I want to be able to regulate the volume of this tone
+- As a musician I want to be able to start and pause the drone tone at will
+- As a musician I want the tuning frequency to be setable in a settings view
+- As a musician I want the drone tone controlls to take only a small space on the screen
+- As a musician I want to be able to go up and down in Octaves from this drone tone so I can adjust it to the octave i want to practice the scale at
+- As a musician I want to be able to practise harmonic minor and melodic minor scales
+- As a musician I want to be able to see the notes in those harmonic and melodic minor scales in the hint
+- As a musician I want the altered notes in the harmonic and melodic minor scales in the hint to be highlighted by color
